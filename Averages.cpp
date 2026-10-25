@@ -21,7 +21,7 @@ void SimpleMovingAverage::operator()(){
 	if(!_dataArray || !_outputArray){return;}
 	const uint16_t first = _dataArray->iFirstValid;
 	const uint16_t last = _dataArray->iLastValid;
-	if(first > last || _per < first){
+	if(first > last || _per > last - first){
 		_outputArray->iFirstValid = -1;
         _outputArray->iLastValid = -1;
 		return;
@@ -41,13 +41,13 @@ void ExponentialMovingAverage::operator()(){
 	if(!_dataArray || !_outputArray){return;}
 	const uint16_t first = _dataArray->iFirstValid;
 	const uint16_t last = _dataArray->iLastValid;
-	if(first > last || _per < first){
+	if(first > last || _per > last - first){
 		_outputArray->iFirstValid = -1;
         _outputArray->iLastValid = -1;
 		return;
 	}
 	float mult = 2.0f / (_per + 1);
-	_outputArray->pfValue[first + _per - 1] = _dataArray->pfValue[first + _per - 1];
+	_outputArray->pfValue[first + _per] = _dataArray->pfValue[first + _per];
 	for(uint16_t i = first + _per; i <= last; i++){
 		_outputArray->pfValue[i] = (_dataArray->pfValue[i] * mult) + (_outputArray->pfValue[i-1] * (1-mult));
 	}
@@ -59,12 +59,12 @@ void VariableMovingAverage::operator()(){
 	if(!_dataArray || !_outputArray){return;}
 	const uint16_t first = _dataArray->iFirstValid;
 	const uint16_t last = _dataArray->iLastValid;
-	if(first > last || _per < first){
+	if(first > last || _per > last - first){
 		_outputArray->iFirstValid = -1;
         _outputArray->iLastValid = -1;
 		return;
 	}
-	_outputArray->pfValue[first + _per - 1] = _dataArray->pfValue[first + _per - 1];
+	_outputArray->pfValue[first + _per] = _dataArray->pfValue[first + _per];
 	MSXDataInfoRec cmo;
 	cmo.pfValue = new float[last+1];
 	cmo.iFirstValid = first;

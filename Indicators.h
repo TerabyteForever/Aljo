@@ -12,6 +12,7 @@ public:
 	Indicators();
 	Indicators(const uint16_t per, const MSXDataInfoRec* dataArray, MSXDataInfoRec* outputArray);
 	virtual void operator()() = 0;
+	virtual ~Indicators(){}
 protected:
 	const MSXDataInfoRec* _dataArray;
 	MSXDataInfoRec* _outputArray;

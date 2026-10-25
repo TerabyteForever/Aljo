@@ -1,5 +1,4 @@
 LIBRARY
-DESCRIPTION "External Functions."
 EXPORTS
   MSXInfo
   MSXNthFunction

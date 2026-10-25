@@ -12,6 +12,7 @@ public:
 	Averages();
 	Averages(const uint16_t per, const MSXDataInfoRec* dataArray, MSXDataInfoRec* outputArray);
 	virtual void operator()() = 0;
+	virtual ~Averages(){}
 protected:
 	const MSXDataInfoRec* _dataArray;
 	MSXDataInfoRec* _outputArray;
