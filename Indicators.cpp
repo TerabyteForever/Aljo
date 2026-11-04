@@ -21,7 +21,12 @@ void ChandeMomentumOsc::operator()(){
         _outputArray->iLastValid = -1;
 		return;
 	}
-	for(uint16_t i = first + _per; i <= last; i++){
+	
+	for(uint16_t i = first; i <= last; i++){
+		if(i <= first + _per){
+			_outputArray->pfValue[i] = 0.0f;
+			continue;
+		}
 		float diff = 0, su = 0, sd= 0;
 		for(int j = i - _per + 1; j <= i; j++){
 			diff = _dataArray->pfValue[j] - _dataArray->pfValue[j-1];

@@ -10,7 +10,7 @@
 #define DLL_EXPORT extern "C" __declspec(dllexport)
 #define DLL_EXPOSED_FUNCTION(RT) DLL_EXPORT RT __stdcall
 
-#define N_FUNCS 2
+#define N_FUNCS 3
 
 DLL_EXPOSED_FUNCTION(BOOL) MSXInfo(MSXDLLDef* dll_def){
 	strncpy(dll_def->szCopyright, "Copyright (c) 2026 - SpaceCraft", sizeof(dll_def->szCopyright)-1);
@@ -32,6 +32,11 @@ DLL_EXPOSED_FUNCTION(BOOL) MSXNthFunction(int n, MSXFuncDef* def){
 		strcpy(def->szFunctionName,"MOST");
 		strcpy(def->szFunctionDescription, "Moving Stop Loss by Anil Ozeksi");
 		def->iNArguments = 3;
+		break;
+	case 2: // OTTSup
+		strcpy(def->szFunctionName,"OTTSup");
+		strcpy(def->szFunctionDescription, "OTT Support Line");
+		def->iNArguments = 2;
 		break;
 	default:
 		ret = MSX_ERROR; // something bad happened...
@@ -83,9 +88,61 @@ DLL_EXPOSED_FUNCTION(BOOL) MSXNthArg(int n_function, int n_arg,
 				break;
 		}
 		break;
+		case 2: // OTTSup
+		switch(n_arg){
+			case 0:
+				def->iArgType = MSXDataArray;
+				strcpy(def->szArgName, "DataArray");
+				break;
+			case 1:
+				def->iArgType = MSXNumeric;
+				strcpy(def->szArgName, "Period");
+				break;
+			default:
+				ret = MSX_ERROR;
+				break;
+		}
+		break;
 	}
 
 	return ret;
+}
+// These are the calculation types for the OTT. 
+// Matriks supports OTT, MOST, and OTTSup (which is essentially the VIDYA inside the OTT). OTTSup is covered discretely on its own function.
+enum OTTCalcType
+{
+	OTTIndicator,
+	MOSTIndicator
+};
+void CalculateOTT(const MSXDataInfoRec* dataArray, MSXDataInfoRec* outputArray, unsigned int period, float percentage, OTTCalcType type){
+	unsigned int last = dataArray->iLastValid;
+	unsigned int first = dataArray->iFirstValid;
+	MSXDataInfoRec vidya_list;
+	vidya_list.pfValue = new float[last+1];
+	vidya_list.iFirstValid = first;
+	vidya_list.iLastValid = last;
+	VariableMovingAverage vidya(
+		static_cast<uint16_t>(period),
+		dataArray,
+		&vidya_list
+	);
+	vidya();
+	for(unsigned int i = first+10; i <= last; i++){
+		if((vidya_list.pfValue[i]*(1-(percentage/1000))) > outputArray->pfValue[i-1]){
+			outputArray->pfValue[i] = vidya_list.pfValue[i]*(1.0f-(percentage/1000));
+		}
+		else if((vidya_list.pfValue[i]*(1+(percentage/1000))) < outputArray->pfValue[i-1]){
+			outputArray->pfValue[i] = vidya_list.pfValue[i]*(1.0f+(percentage/1000));
+		}
+		else{
+			outputArray->pfValue[i] = outputArray->pfValue[i-1];
+		}
+		outputArray->pfValue[i] = (type==MOSTIndicator)?(((int)(outputArray->pfValue[i]/0.025f+0.50f))*0.025f):(outputArray->pfValue[i]);
+	}
+	delete[] vidya_list.pfValue;
+	outputArray->iFirstValid = first + 10;
+	outputArray->iLastValid = last;
+	return;
 }
 
 BOOL __stdcall OTT(const MSXDataRec *a_psBasic, 
@@ -95,13 +152,7 @@ BOOL __stdcall OTT(const MSXDataRec *a_psBasic,
 					            const MSXCustomArgsArray *a_psCustomArgs,  
 								MSXResultRec *a_psResult)
 {
-	VariableMovingAverage sma( // testing the sma function for now.
-    static_cast<uint16_t>(a_psNumericArgs->fNumerics[0]),
-    a_psArrayArgs->psDataInfoRecs[0],
-	a_psResult->psResultArray
-);
-sma();
-
+	CalculateOTT(a_psArrayArgs->psDataInfoRecs[0],a_psResult->psResultArray,a_psNumericArgs->fNumerics[0], a_psNumericArgs->fNumerics[1], OTTIndicator);
 	return MSX_SUCCESS;
 }
 
@@ -112,11 +163,25 @@ BOOL __stdcall MOST(const MSXDataRec *a_psBasic,
 					            const MSXCustomArgsArray *a_psCustomArgs,  
 								MSXResultRec *a_psResult)
 {
-	ExponentialMovingAverage ema( // testing the sma function for now.
-    static_cast<uint16_t>(a_psNumericArgs->fNumerics[0]),
-    a_psArrayArgs->psDataInfoRecs[0],
-	a_psResult->psResultArray
-);
-ema();
+	CalculateOTT(a_psArrayArgs->psDataInfoRecs[0],a_psResult->psResultArray,a_psNumericArgs->fNumerics[0], a_psNumericArgs->fNumerics[1], MOSTIndicator);
 	return MSX_SUCCESS;
 }
+
+BOOL __stdcall OTTSup(const MSXDataRec *a_psBasic, 
+					            const MSXDataInfoRecArgsArray *a_psArrayArgs,
+					            const MSXNumericArgsArray *a_psNumericArgs, 
+					            const MSXStringArgsArray *a_psStringArgs, 
+					            const MSXCustomArgsArray *a_psCustomArgs,  
+								MSXResultRec *a_psResult)
+{
+		VariableMovingAverage vidya(
+		a_psNumericArgs->fNumerics[0],
+		a_psArrayArgs->psDataInfoRecs[0],
+		a_psResult->psResultArray
+	);
+		vidya();
+	return MSX_SUCCESS;
+}
+
+
+

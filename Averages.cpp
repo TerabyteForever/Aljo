@@ -57,26 +57,26 @@ void ExponentialMovingAverage::operator()(){
 
 void VariableMovingAverage::operator()(){
 	if(!_dataArray || !_outputArray){return;}
-	const uint16_t first = _dataArray->iFirstValid;
-	const uint16_t last = _dataArray->iLastValid;
+	int first = _dataArray->iFirstValid;
+	int last = _dataArray->iLastValid;
 	if(first > last || _per > last - first){
 		_outputArray->iFirstValid = -1;
         _outputArray->iLastValid = -1;
 		return;
 	}
-	_outputArray->pfValue[first + _per] = _dataArray->pfValue[first + _per];
+	_outputArray->pfValue[MAX(first + _per, first + 10)-1] = _dataArray->pfValue[MAX(first + _per, first + 10)-1];
 	MSXDataInfoRec cmo;
 	cmo.pfValue = new float[last+1];
-	cmo.iFirstValid = first;
+	cmo.iFirstValid = first + 10;
 	cmo.iLastValid = last;
 	float sc = 2.0f/(_per + 1);
 	ChandeMomentumOsc cmo_ind = ChandeMomentumOsc(9,_dataArray,&cmo);
 	cmo_ind();
-	for(uint16_t i = MAX(first + _per + 1, first + 10); i <= last; i++){
+	for(uint16_t i = MAX(first + _per, first + 10); i <= last; i++){
 		float alpha = sc * fabsf(cmo.pfValue[i]);
 		_outputArray->pfValue[i] = (alpha * _dataArray->pfValue[i]) + ((1-alpha)*_outputArray->pfValue[i-1]);
 	}
 	delete[] cmo.pfValue;
-	_outputArray->iFirstValid = first + _per + 1;
+	_outputArray->iFirstValid = MAX(first + _per, first + 10);
 	_outputArray->iLastValid = last;
 }
