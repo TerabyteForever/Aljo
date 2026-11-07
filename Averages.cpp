@@ -9,9 +9,6 @@
 #include <cstring>
 #include <cmath>
 
-#define MAX(a,b) (a > b)?(a):(b)
-#define MIN(a,b) (a < b)?(a):(b)
-
 Averages::Averages(const uint16_t per, const MSXDataInfoRec* dataArray, MSXDataInfoRec* outputArray){
 	this->_dataArray = dataArray;
 	this->_per = per;
