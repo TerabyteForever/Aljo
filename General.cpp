@@ -176,6 +176,7 @@ BOOL __stdcall OTT(const MSXDataRec *a_psBasic,
 					            const MSXCustomArgsArray *a_psCustomArgs,  
 								MSXResultRec *a_psResult)
 {
+	if (!a_psArrayArgs || !a_psNumericArgs || !a_psResult) return MSX_ERROR;
 	CalculateOTT(a_psArrayArgs->psDataInfoRecs[0],a_psResult->psResultArray,a_psNumericArgs->fNumerics[0], a_psNumericArgs->fNumerics[1], OTTIndicator);
 	return MSX_SUCCESS;
 }
@@ -187,6 +188,7 @@ BOOL __stdcall MOST(const MSXDataRec *a_psBasic,
 					            const MSXCustomArgsArray *a_psCustomArgs,  
 								MSXResultRec *a_psResult)
 {
+	if (!a_psArrayArgs || !a_psNumericArgs || !a_psResult) return MSX_ERROR;
 	CalculateOTT(a_psArrayArgs->psDataInfoRecs[0],a_psResult->psResultArray,a_psNumericArgs->fNumerics[0], a_psNumericArgs->fNumerics[1], MOSTIndicator);
 	return MSX_SUCCESS;
 }
@@ -198,6 +200,7 @@ BOOL __stdcall OTTSup(const MSXDataRec *a_psBasic,
 					            const MSXCustomArgsArray *a_psCustomArgs,  
 								MSXResultRec *a_psResult)
 {
+	if (!a_psArrayArgs || !a_psNumericArgs || !a_psResult) return MSX_ERROR;
 		VariableMovingAverage vidya(
 		a_psNumericArgs->fNumerics[0],
 		a_psArrayArgs->psDataInfoRecs[0],
@@ -214,17 +217,21 @@ BOOL __stdcall STrend(const MSXDataRec *a_psBasic,
 					            const MSXCustomArgsArray *a_psCustomArgs,  
 								MSXResultRec *a_psResult)
 {
+	if (!a_psBasic || !a_psArrayArgs || !a_psNumericArgs || !a_psResult) return MSX_ERROR;
 	const unsigned int per = a_psNumericArgs->fNumerics[0];
 	const unsigned int coeff = a_psNumericArgs->fNumerics[1];
-	unsigned int first = MAX(a_psBasic->sHigh.iFirstValid, MAX(a_psBasic->sLow.iFirstValid, a_psBasic->sClose.iFirstValid));
-	unsigned int last = MIN(a_psBasic->sHigh.iLastValid, MIN(a_psBasic->sLow.iLastValid, a_psBasic->sClose.iLastValid));
+	unsigned int first = MAX(a_psBasic->sHigh.iFirstValid, MAX(a_psBasic->sLow.iFirstValid, MAX(a_psBasic->sClose.iFirstValid, a_psArrayArgs->psDataInfoRecs[0]->iFirstValid+1)));
+	unsigned int last = MIN(a_psBasic->sHigh.iLastValid, MIN(a_psBasic->sLow.iLastValid, MIN(a_psBasic->sClose.iLastValid, a_psArrayArgs->psDataInfoRecs[0]->iLastValid)));
 	MSXDataInfoRec atr;
 	atr.pfValue = new float[last+1];
-	atr.iFirstValid = first;
+	atr.iFirstValid = first + per;
 	atr.iLastValid = last;
 	AverageTrueRange atr_(per,a_psBasic,&atr);
 	atr_();
 	float top, bot = 0.0f;
+	for (unsigned int i = 0; i < first; i++) {
+		a_psResult->psResultArray->pfValue[i] = a_psBasic->sClose.pfValue[i];
+	}
 	for(unsigned int i = first; i <= last; i++){
 		float btop = a_psArrayArgs->psDataInfoRecs[0]->pfValue[i] + (coeff * atr.pfValue[i]);
 		float bbot = a_psArrayArgs->psDataInfoRecs[0]->pfValue[i] - (coeff * atr.pfValue[i]);
