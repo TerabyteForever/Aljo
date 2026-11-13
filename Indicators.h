@@ -35,6 +35,8 @@ class Indicators<MSXDataInfoRec>{
 		const MSXDataInfoRec* _dataArray;
 		MSXDataInfoRec* _outputArray;
 		uint16_t _per;
+		unsigned int _first;
+		unsigned int _last;
 };
 
 // This is a specialization for indicators that don't take any data array parameters.
@@ -49,6 +51,8 @@ class Indicators<MSXDataRec>{
 		const MSXDataRec* _dataArray;
 		MSXDataInfoRec* _outputArray;
 		uint16_t _per;
+		unsigned int _first;
+		unsigned int _last;
 };
 
 class ChandeMomentumOsc : public Indicators<MSXDataInfoRec>{
@@ -56,9 +60,37 @@ public:
 	ChandeMomentumOsc(const uint16_t per, const MSXDataInfoRec* dataArray, MSXDataInfoRec* outputArray) : Indicators(per, dataArray, outputArray){}
 	virtual void operator()() override;
 };
+class HighestHighValue : public Indicators<MSXDataInfoRec>{
+public:
+	HighestHighValue(const uint16_t per, const MSXDataInfoRec* dataArray, MSXDataInfoRec* outputArray) : Indicators(per, dataArray, outputArray){}
+	virtual void operator()() override;
+};
+class LowestLowValue : public Indicators<MSXDataInfoRec>{
+public:
+	LowestLowValue(const uint16_t per, const MSXDataInfoRec* dataArray, MSXDataInfoRec* outputArray) : Indicators(per, dataArray, outputArray){}
+	virtual void operator()() override;
+};
 
 class AverageTrueRange : public Indicators<MSXDataRec>{
 public:
 	AverageTrueRange(const uint16_t per, const MSXDataRec* dataArray, MSXDataInfoRec* outputArray) : Indicators(per, dataArray, outputArray){}
+	virtual void operator()() override;
+};
+
+class MoneyFlowIndex : public Indicators<MSXDataRec>{
+public:
+	MoneyFlowIndex(const uint16_t per, const MSXDataRec* dataArray, MSXDataInfoRec* outputArray) : Indicators(per, dataArray, outputArray){}
+	virtual void operator()() override;
+};
+
+class RelativeStrengthIndex : public Indicators<MSXDataRec>{
+public:
+	RelativeStrengthIndex(const uint16_t per, const MSXDataRec* dataArray, MSXDataInfoRec* outputArray) : Indicators(per, dataArray, outputArray){}
+	virtual void operator()() override;
+};
+
+class StochKIndicator : public Indicators<MSXDataRec>{
+public:
+	StochKIndicator(const uint16_t per, const MSXDataRec* dataArray, MSXDataInfoRec* outputArray) : Indicators(per, dataArray, outputArray){}
 	virtual void operator()() override;
 };

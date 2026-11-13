@@ -17,6 +17,7 @@ protected:
 	const MSXDataInfoRec* _dataArray;
 	MSXDataInfoRec* _outputArray;
 	uint16_t _per;
+	unsigned int _first, _last;
 };
 
 class SimpleMovingAverage : public Averages{
@@ -32,5 +33,15 @@ public:
 class VariableMovingAverage : public Averages{
 public:
 	VariableMovingAverage(const uint16_t per, const MSXDataInfoRec* dataArray, MSXDataInfoRec* outputArray) : Averages(per, dataArray, outputArray){}
+	virtual void operator()() override;
+};
+class WeightedMovingAverage : public Averages{
+public:
+	WeightedMovingAverage(const uint16_t per, const MSXDataInfoRec* dataArray, MSXDataInfoRec* outputArray) : Averages(per, dataArray, outputArray){}
+	virtual void operator()() override;
+};
+class TriangularMovingAverage : public Averages{
+public:
+	TriangularMovingAverage(const uint16_t per, const MSXDataInfoRec* dataArray, MSXDataInfoRec* outputArray) : Averages(per, dataArray, outputArray){}
 	virtual void operator()() override;
 };

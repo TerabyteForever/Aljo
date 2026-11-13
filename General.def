@@ -3,7 +3,11 @@ EXPORTS
   MSXInfo
   MSXNthFunction
   MSXNthArg
+  MSXNthCustomString
   OTT
   MOST
   OTTSup
   STrend
+  AlfaT
+  STOSK
+  STOSD
