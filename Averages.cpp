@@ -106,3 +106,47 @@ void WeightedMovingAverage::operator()(){
 	_outputArray->iFirstValid = start;
 	_outputArray->iLastValid = _last;
 }
+
+void TillsonT3::operator()(){
+	if(!_dataArray || !_outputArray) return;
+	const uint16_t firstValid = _dataArray->iFirstValid;
+	const uint16_t lastValid = _dataArray->iLastValid;
+	const uint16_t per = (_per < 1) ? 1 : _per;
+	if(firstValid > lastValid || per > (lastValid - firstValid + 1)){
+		_outputArray->iFirstValid = -1;
+		_outputArray->iLastValid = -1;
+		return;
+	}
+	const float a = (_a > 0.0f) ? _a : 0.7f;
+	const float a2 = a * a;
+	const float a3 = a2 * a;
+	const float c1 = -a3;
+	const float c2 = (3.0f * a2) + (3.0f * a3);
+	const float c3 = (-6.0f * a2) - (3.0f * a) - (3.0f * a3);
+	const float c4 = 1.0f + (3.0f * a) + a3 + (3.0f * a2);
+	const float mult = 2.0f / (static_cast<float>(per) + 1.0f);
+	const float oneMinusMult = 1.0f - mult;
+	for(uint16_t i = 0; i < firstValid; i++){
+		_outputArray->pfValue[i] = 0.0f;
+	}
+	const float initialPrice = _dataArray->pfValue[firstValid];
+	float e1 = initialPrice;
+	float e2 = initialPrice;
+	float e3 = initialPrice;
+	float e4 = initialPrice;
+	float e5 = initialPrice;
+	float e6 = initialPrice;
+	_outputArray->pfValue[firstValid] = (c1 * e6) + (c2 * e5) + (c3 * e4) + (c4 * e3);
+	for(uint16_t i = firstValid + 1; i <= lastValid; i++){
+		const float price = _dataArray->pfValue[i];
+		e1 = (price * mult) + (e1 * oneMinusMult);
+		e2 = (e1    * mult) + (e2 * oneMinusMult);
+		e3 = (e2    * mult) + (e3 * oneMinusMult);
+		e4 = (e3    * mult) + (e4 * oneMinusMult);
+		e5 = (e4    * mult) + (e5 * oneMinusMult);
+		e6 = (e5    * mult) + (e6 * oneMinusMult);
+		_outputArray->pfValue[i] = (c1 * e6) + (c2 * e5) + (c3 * e4) + (c4 * e3);
+	}
+	_outputArray->iFirstValid = firstValid;
+	_outputArray->iLastValid = lastValid;
+}

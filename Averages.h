@@ -45,3 +45,12 @@ public:
 	TriangularMovingAverage(const uint16_t per, const MSXDataInfoRec* dataArray, MSXDataInfoRec* outputArray) : Averages(per, dataArray, outputArray){}
 	virtual void operator()() override;
 };
+
+class TillsonT3 : public Averages{
+public:
+	TillsonT3(const uint16_t per, const MSXDataInfoRec* dataArray, MSXDataInfoRec* outputArray, const float a = 0.7f) 
+		: Averages(per, dataArray, outputArray), _a(a){}
+	virtual void operator()() override;
+protected:
+	float _a;
+};
