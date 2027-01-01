@@ -38,3 +38,8 @@ To install Aljo, simply download the DLL from the "Releases" panel on the right.
 - `Aljo.ENVTOP` -> Envelope Top Band
 - `Aljo.ENVBOT` -> Envelope Bottom Band
 - `Aljo.VADE` -> Marks the VIOP option expiration days.
+
+## Warning
+This software is distributed under terms of the MIT licence. Refer to this link for more information: https://opensource.org/license/mit
+
+Aljo is not associated with Matriks, Equis International, Metastock, nor Thompson Reuters.
