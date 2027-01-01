@@ -8,7 +8,7 @@ Let's say that you have a system that uses the indicator OTT.
 OTT(C,2,1.4)
 ```
 
-Instead of spending time desperately searching for the indicator code and translating to Metastock formula language, you can forward those calls to Aljo, by replacing the function name with `EXTFML()` calls.
+Instead of spending time desperately searching for the indicator code and translating indicators to Metastock formula language, you can forward those calls to Aljo, by replacing the function name with `EXTFML()` calls.
 
 ![Find and Replace operation, replacing OTT function with Aljo DLL call, using EXTFML Metastock function.](images/image-1.png)
 > You can use OTT without desperately searching for the Metastock code online!
