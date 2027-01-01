@@ -39,6 +39,16 @@ To install Aljo, simply download the DLL from the "Releases" panel on the right.
 - `Aljo.ENVBOT` -> Envelope Bottom Band
 - `Aljo.VADE` -> Marks the VIOP option expiration days.
 
+## Building from source
+Requirements:
+- VS 2010 (or Visual C++ 2010 Express, which you can find on Microsoft website),
+- MSX DLL bought from Metastock
+- Aljo source code
+
+Open up the project on VS 2010 and build.
+
+> Since VS 2010 wouldn't compile modern C++ code, all modern C++ contributions (except some of the C++11 features supported by VS 2010) will be banished.
+
 ## Warning
 This software is distributed under terms of the MIT licence. Refer to this link for more information: https://opensource.org/license/mit
 
