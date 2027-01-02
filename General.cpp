@@ -393,34 +393,41 @@ enum OTTCalcType
 	MOSTIndicator
 };
 void CalculateOTT(const MSXDataInfoRec* dataArray, MSXDataInfoRec* outputArray, unsigned int period, float percentage, OTTCalcType type){
-	unsigned int last = dataArray->iLastValid;
-	unsigned int first = dataArray->iFirstValid;
+	outputArray->iFirstValid = -1;
+	outputArray->iLastValid = -1;
+
+	const int per = (period < 1) ? 1 : static_cast<int>(period);
+	const int dataFirst = dataArray->iFirstValid;
+	const int last = dataArray->iLastValid;
+	if(dataFirst < 0 || last < dataFirst + per + 10) return; 
+
 	MSXDataInfoRec vidya_list;
 	vidya_list.pfValue = new float[last+1];
-	vidya_list.iFirstValid = first;
+	vidya_list.iFirstValid = dataFirst;
 	vidya_list.iLastValid = last;
 	VariableMovingAverage vidya(
-		static_cast<uint16_t>(period),
+		static_cast<uint16_t>(per),
 		dataArray,
 		&vidya_list
 	);
 	vidya();
-	for(unsigned int i = first+10; i <= last; i++){
-		if((vidya_list.pfValue[i]*(1-(percentage/1000))) > outputArray->pfValue[i-1]){
-			outputArray->pfValue[i] = vidya_list.pfValue[i]*(1.0f-(percentage/1000));
-		}
-		else if((vidya_list.pfValue[i]*(1+(percentage/1000))) < outputArray->pfValue[i-1]){
-			outputArray->pfValue[i] = vidya_list.pfValue[i]*(1.0f+(percentage/1000));
-		}
-		else{
-			outputArray->pfValue[i] = outputArray->pfValue[i-1];
-		}
-		outputArray->pfValue[i] = (type==MOSTIndicator)?(((int)(outputArray->pfValue[i]/0.025f+0.50f))*0.025f):(outputArray->pfValue[i]);
+
+	const int first = vidya_list.iFirstValid; 
+	const float down = 1.0f - (percentage/1000);
+	const float up = 1.0f + (percentage/1000);
+	for(int i = first; i <= last; i++){
+		const float lower = vidya_list.pfValue[i]*down;
+		const float upper = vidya_list.pfValue[i]*up;
+		float value;
+		if(i == first){value = lower;} 
+		else if(lower > outputArray->pfValue[i-1]){value = lower;}
+		else if(upper < outputArray->pfValue[i-1]){value = upper;}
+		else{value = outputArray->pfValue[i-1];}
+		outputArray->pfValue[i] = (type==MOSTIndicator)?(((int)(value/0.025f+0.50f))*0.025f):value;
 	}
 	delete[] vidya_list.pfValue;
-	outputArray->iFirstValid = first + 10;
+	outputArray->iFirstValid = first;
 	outputArray->iLastValid = last;
-	return;
 }
 
 
@@ -455,6 +462,12 @@ BOOL __stdcall OTTSup(const MSXDataRec *a_psBasic,
 					            const MSXCustomArgsArray *a_psCustomArgs,  
 								MSXResultRec *a_psResult)
 {
+	int period = a_psNumericArgs->fNumerics[0];
+	const int per = (period < 1) ? 1 : static_cast<int>(period);
+	const int dataFirst = a_psArrayArgs->psDataInfoRecs[0]->iFirstValid;
+	const int last = a_psArrayArgs->psDataInfoRecs[0]->iLastValid;
+	if(dataFirst < 0 || last < dataFirst + per + 10) return MSX_ERROR; 
+
 	if (!a_psArrayArgs || !a_psNumericArgs || !a_psResult) return MSX_ERROR;
 		VariableMovingAverage vidya(
 		a_psNumericArgs->fNumerics[0],
